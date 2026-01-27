@@ -1,0 +1,276 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Our Team - Spiral Engineering & Educational Consultancy{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Responsive Styles for Team Page */
+@media (max-width: 992px) {
+    .hero-section .display-4 {
+        font-size: 2.5rem !important;
+    }
+
+    .hero-section .lead {
+        font-size: 1.1rem !important;
+    }
+
+    .team-member-card {
+        margin-bottom: 30px;
+    }
+    
+    /* Fix hero background for tablets */
+    .hero-section {
+        background-attachment: scroll !important;
+        background-position: center !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 40px 0 30px;
+        background-attachment: scroll !important;
+        background-position: center center !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        height: 60vh;
+        display: flex;
+        align-items: center;
+    }
+    
+    .hero-section .container {
+        padding-top: 0px !important;
+    }
+
+    .hero-section .display-4 {
+        font-size: 2rem !important;
+        line-height: 1.2;
+    }
+
+    .hero-section .lead {
+        font-size: 1rem !important;
+    }
+
+    .section-title {
+        font-size: 1.8rem !important;
+        margin-bottom: 30px !important;
+    }
+
+    .team-member-card {
+        margin-bottom: 25px;
+    }
+
+    .team-member-card .rounded-circle {
+        width: 120px !important;
+        height: 120px !important;
+    }
+
+    .team-member-card h4 {
+        font-size: 1.2rem !important;
+    }
+
+    .team-member-card p {
+        font-size: 0.9rem !important;
+    }
+
+    .social-links a {
+        font-size: 1.2rem !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-section {
+        padding: 30px 0 20px;
+        background-attachment: scroll !important;
+        background-position: center center !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        height: 50vh;
+        display: flex;
+        align-items: center;
+    }
+    
+    .hero-section .container {
+        padding-top: 0px !important;
+    }
+    
+    .hero-section .row {
+        justify-content: center;
+        text-align: center;
+    }
+    
+    .hero-section .col-lg-12 {
+        max-width: 100%;
+        flex: 0 0 100%;
+    }
+    
+    .hero-section .display-4 {
+        font-size: 1.5rem !important;
+        text-align: center;
+    }
+    
+    .hero-section .lead {
+        font-size: 0.9rem !important;
+        text-align: center;
+    }
+    
+    .section-title {
+        font-size: 1.5rem !important;
+        margin-bottom: 20px !important;
+    }
+    
+    .team-member-card {
+        margin-bottom: 20px;
+        padding: 15px !important;
+    }
+    
+    .team-member-card .rounded-circle {
+        width: 100px !important;
+        height: 100px !important;
+    }
+    
+    .team-member-card h4 {
+        font-size: 1.1rem !important;
+    }
+    
+    .team-member-card p {
+        font-size: 0.8rem !important;
+    }
+    
+    .social-links a {
+        font-size: 1rem !important;
+        margin: 0 5px !important;
+    }
+    
+    .py-5 {
+        padding: 2rem 0 !important;
+    }
+    
+    .mb-4 {
+        margin-bottom: 1.5rem !important;
+    }
+    
+    .mb-5 {
+        margin-bottom: 2rem !important;
+    }
+    
+    .container {
+        padding: 0 10px;
+    }
+    
+    /* Team grid responsive */
+    .team-grid .col-lg-4 {
+        margin-bottom: 20px;
+    }
+    
+    /* Social links responsive */
+    .social-links {
+        margin-top: 15px !important;
+    }
+    
+    .social-links .text-primary {
+        padding: 5px !important;
+    }
+}
+
+/* Extra small mobile devices */
+@media (max-width: 480px) {
+    .hero-section {
+        background-position: center center !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        height: 45vh;
+        padding: 20px 0 15px !important;
+        display: flex;
+        align-items: center;
+    }
+    
+    .hero-section .container {
+        padding-top: 0px !important;
+    }
+    
+    .hero-section .row {
+        justify-content: center;
+        text-align: center;
+    }
+    
+    .hero-section .col-lg-12 {
+        max-width: 100%;
+        flex: 0 0 100%;
+    }
+    
+    .hero-section .display-4 {
+        font-size: 1.3rem !important;
+        text-align: center;
+    }
+    
+    .hero-section .lead {
+        font-size: 0.8rem !important;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container position-relative">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <h1 class="display-4 fw-bold mb-4">Our Team</h1>
+                <p class="lead">Meet the talented professionals behind Spiral Engineering</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <h2 class="section-title text-center" style="color: #d51e0aff;">Leadership Team</h2>
+                <p class="text-center mb-5">Our experienced leadership team brings together diverse expertise and a shared commitment to excellence.</p>
+            </div>
+        </div>
+
+        <div class="row team-grid">
+            {% for member in leadership_team %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 text-center team-member-card">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            {% if member.image %}
+                                <img src="{{ member.image.url }}" alt="{{ member.name }}" class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                            {% else %}
+                                <img src="https://picsum.photos/seed/{{ member.name|slugify }}/200/200.jpg" alt="{{ member.name }}" class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                            {% endif %}
+                        </div>
+                        <h4>{{ member.name }}</h4>
+                        <p class="text-primary">{{ member.position }}</p>
+                        <p class="small">{{ member.bio|truncatewords:30 }}</p>
+                        <div class="social-links">
+                            {% if member.linkedin %}
+                                <a href="{{ member.linkedin }}" class="text-primary me-2" target="_blank"><i class="fab fa-linkedin"></i></a>
+                            {% endif %}
+                            {% if member.email %}
+                                <a href="mailto:{{ member.email }}" class="text-primary me-2"><i class="fas fa-envelope"></i></a>
+                            {% endif %}
+                            {% if member.twitter %}
+                                <a href="{{ member.twitter }}" class="text-primary me-2" target="_blank"><i class="fab fa-twitter"></i></a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p class="text-muted">No leadership team members available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,157 @@
+================================================================================
+                    PDF REPORT STRUCTURE DIAGRAM
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              PAGE 1                                         │
+│                                                                             │
+│                    PROPERTY VALUATION REPORT                                │
+│                                                                             │
+│         Spiral Engineering & Educational Consultancy Pvt. Ltd.              │
+│              Engineering Excellence, Educational Innovation                 │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  CLIENT INFORMATION                                                         │
+│  ┌───────────────────────┬─────────────────────────────────────────────┐   │
+│  │ Client Name:          │ Darpan                                      │   │
+│  ├───────────────────────┼─────────────────────────────────────────────┤   │
+│  │ Phone Number:         │ 9856030801                                  │   │
+│  ├───────────────────────┼─────────────────────────────────────────────┤   │
+│  │ Road Name:            │ Syngja                    ← SEPARATE        │   │
+│  ├───────────────────────┼─────────────────────────────────────────────┤   │
+│  │ Street Number:        │ 12                        ← SEPARATE        │   │
+│  ├───────────────────────┼─────────────────────────────────────────────┤   │
+│  │ Report Date:          │ 2025-11-17 14:11                            │   │
+│  └───────────────────────┴─────────────────────────────────────────────┘   │
+│                                                                             │
+│  PROPERTY DETAILS                                                           │
+│  ┌───────────────────────┬─────────────────────────────────────────────┐   │
+│  │ Land Area:            │ N/A                                         │   │
+│  ├───────────────────────┼─────────────────────────────────────────────┤   │
+│  │ Road Access:          │ N/A                                         │   │
+│  ├───────────────────────┼─────────────────────────────────────────────┤   │
+│  │ Google Map Coords:    │ N/A                                         │   │
+│  └───────────────────────┴─────────────────────────────────────────────┘   │
+│                                                                             │
+│  MARKET RATE INFORMATION                    ← ALWAYS SHOWN                 │
+│  ┌───────────────────────┬─────────────────────────────────────────────┐   │
+│  │ Market Rate Per Unit: │ N/A                                         │   │
+│  ├───────────────────────┼─────────────────────────────────────────────┤   │
+│  │ Market Rate Value:    │ N/A                                         │   │
+│  └───────────────────────┴─────────────────────────────────────────────┘   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              PAGE 2                                         │
+│                                                                             │
+│  DOCUMENT SUMMARY                                                           │
+│  ┌───┬──────────────┬────────────────────┬────────┬────────────┐           │
+│  │ # │ Doc Type     │ File Name          │ Format │ Upload Date│           │
+│  ├───┼──────────────┼────────────────────┼────────┼────────────┤           │
+│  │ 1 │ Citizenship  │ Admit.pdf          │  PDF   │ 2025-11-17 │           │
+│  ├───┼──────────────┼────────────────────┼────────┼────────────┤           │
+│  │ 2 │ Citizenship  │ B & D T1 2081.pdf  │  PDF   │ 2025-11-17 │           │
+│  └───┴──────────────┴────────────────────┴────────┴────────────┘           │
+│                                                                             │
+│  Note: 2 PDF document(s) are attached at the end of this report.           │
+│        Each document starts on a new page.                                 │
+│                                                                             │
+│                                                                             │
+│  This is a computer-generated report from                                  │
+│  Spiral Engineering & Educational Consultancy Pvt. Ltd.                    │
+│  Generated on: 2025-11-24 XX:XX:XX                                         │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              PAGE 3                                         │
+│                         SEPARATOR PAGE                                      │
+│                                                                             │
+│                                                                             │
+│                                                                             │
+│                                                                             │
+│                        ATTACHED DOCUMENTS                                   │
+│                                                                             │
+│                                                                             │
+│         The following pages contain all the uploaded documents              │
+│              for this valuation. Each document is presented                 │
+│                      in its original format.                                │
+│                                                                             │
+│                                                                             │
+│                                                                             │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                            PAGE 4-X                                         │
+│                                                                             │
+│                         Admit.pdf                                           │
+│                    (Full PDF Document)                                      │
+│                                                                             │
+│                    ← STARTS ON NEW PAGE                                     │
+│                                                                             │
+│  [Content of Admit.pdf - could be multiple pages]                          │
+│                                                                             │
+│  Suppose this PDF has 1.5 pages of content...                              │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+                              ↓
+                    (Page break inserted)
+                              ↓
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           PAGE X+1-Y                                        │
+│                                                                             │
+│                      B & D T1 2081.pdf                                      │
+│                    (Full PDF Document)                                      │
+│                                                                             │
+│                    ← STARTS ON NEW PAGE                                     │
+│                    (NOT continuing from page X)                             │
+│                                                                             │
+│  [Content of B & D T1 2081.pdf - could be multiple pages]                  │
+│                                                                             │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                              KEY FEATURES
+================================================================================
+
+✓ MARKET RATE: Always displayed (even if N/A)
+✓ ADDRESS SPLIT: Road Name and Street Number shown separately
+✓ NEW PAGE START: Each PDF document starts on a fresh page
+✓ SEPARATOR PAGE: Clear division before attachments
+✓ DOCUMENT SUMMARY: Enhanced table with format information
+
+================================================================================
+                           PAGE BREAK LOGIC
+================================================================================
+
+BEFORE (Problem):
+┌──────────┐
+│ Page 1   │ ← Admit.pdf starts
+│          │
+├──────────┤
+│ Page 1.5 │ ← Admit.pdf ends (half page)
+│ Page 2   │ ← B & D.pdf continues here ❌ (BAD)
+│          │
+└──────────┘
+
+AFTER (Solution):
+┌──────────┐
+│ Page 1   │ ← Admit.pdf starts
+│          │
+├──────────┤
+│ Page 1.5 │ ← Admit.pdf ends (half page)
+│ [blank]  │ ← Rest of page left blank
+├──────────┤
+│ Page 2   │ ← B & D.pdf starts here ✓ (GOOD)
+│          │
+└──────────┘
+
+Implementation: merger.append() automatically handles page boundaries
+
+================================================================================

@@ -1,0 +1,351 @@
+================================================================================
+                    VISUAL GUIDE - EMAIL & PDF FEATURES
+================================================================================
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                         FEATURE OVERVIEW                                 │
+└──────────────────────────────────────────────────────────────────────────┘
+
+    ┌─────────────────┐         ┌─────────────────┐
+    │  Create PDF     │         │   Send Email    │
+    │    Report       │         │   with PDF      │
+    └────────┬────────┘         └────────┬────────┘
+             │                           │
+             ▼                           ▼
+    ┌─────────────────┐         ┌─────────────────┐
+    │  Download PDF   │         │  Email Modal    │
+    │  to Computer    │         │  Opens          │
+    └─────────────────┘         └────────┬────────┘
+                                         │
+                                         ▼
+                                ┌─────────────────┐
+                                │  Enter Email    │
+                                │  & Message      │
+                                └────────┬────────┘
+                                         │
+                                         ▼
+                                ┌─────────────────┐
+                                │  PDF Sent to    │
+                                │  Recipient      │
+                                └─────────────────┘
+
+================================================================================
+                         BUTTON LOCATIONS
+================================================================================
+
+Edit Valuation Page:
+
+┌────────────────────────────────────────────────────────────────────────┐
+│  Spiral Engineering & Educational Consultancy                          │
+│  ────────────────────────────────────────────────────────────────────  │
+│                                                                        │
+│  ◀ Back to Files                                                       │
+│                                                                        │
+│  📋 Edit Valuation File                                                │
+│  ────────────────────────────────────────────────────────────────────  │
+│                                                                        │
+│  👤 Client Information                                                 │
+│  ┌──────────────────────────────────────────────────────────────────┐ │
+│  │ Client Name:    [Darpan                              ]           │ │
+│  │ Phone Number:   [9856030801                          ]           │ │
+│  │ Road Name:      [Syngja                              ]           │ │
+│  │ Street Number:  [12                                  ]           │ │
+│  └──────────────────────────────────────────────────────────────────┘ │
+│                                                                        │
+│  🏠 Property Details                                                   │
+│  ┌──────────────────────────────────────────────────────────────────┐ │
+│  │ Land Area:      [                                    ]           │ │
+│  │ Road Access:    [                                    ]           │ │
+│  └──────────────────────────────────────────────────────────────────┘ │
+│                                                                        │
+│  💰 Market Rate Information                                            │
+│  ┌──────────────────────────────────────────────────────────────────┐ │
+│  │ Market Rate Unit:  [Select Unit ▼]                              │ │
+│  │ Market Rate Value: [                                ]           │ │
+│  └──────────────────────────────────────────────────────────────────┘ │
+│                                                                        │
+│  📍 Google Map Location                                                │
+│  ┌──────────────────────────────────────────────────────────────────┐ │
+│  │ Coordinates:    [                                    ]           │ │
+│  └──────────────────────────────────────────────────────────────────┘ │
+│                                                                        │
+│  📄 Documents                                                          │
+│  ┌──────────────────────────────────────────────────────────────────┐ │
+│  │ • Admit.pdf (Citizenship)                                        │ │
+│  │ • B & D T1 2081.pdf (Citizenship)                                │ │
+│  └──────────────────────────────────────────────────────────────────┘ │
+│                                                                        │
+│  ┌──────────────────────────────────────────────────────────────────┐ │
+│  │                                                                  │ │
+│  │         ┌──────────────────────┐                                │ │
+│  │         │ 💾 Update Valuation  │  ← BLUE (Primary)              │ │
+│  │         └──────────────────────┘                                │ │
+│  │                                                                  │ │
+│  │         ┌──────────────────────┐                                │ │
+│  │         │ 📄 Create PDF Report │  ← GREEN (Success)             │ │
+│  │         └──────────────────────┘                                │ │
+│  │                                                                  │ │
+│  │         ┌──────────────────────┐                                │ │
+│  │         │ ✉️  Send Email       │  ← LIGHT BLUE (Info) ★ NEW!   │ │
+│  │         └──────────────────────┘                                │ │
+│  │                                                                  │ │
+│  └──────────────────────────────────────────────────────────────────┘ │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                         EMAIL MODAL INTERFACE
+================================================================================
+
+When you click "Send Email" button:
+
+┌────────────────────────────────────────────────────────────────────────┐
+│                                                                        │
+│                                                                        │
+│         ┌──────────────────────────────────────────────────┐          │
+│         │  ✉️  Send PDF Report via Email              [X] │          │
+│         ├──────────────────────────────────────────────────┤          │
+│         │                                                  │          │
+│         │  📧 Recipient Email Address *                    │          │
+│         │  ┌────────────────────────────────────────────┐ │          │
+│         │  │ example@email.com                          │ │          │
+│         │  └────────────────────────────────────────────┘ │          │
+│         │  Enter the email address where you want to      │          │
+│         │  send the PDF report                            │          │
+│         │                                                  │          │
+│         │  💬 Message (Optional)                           │          │
+│         │  ┌────────────────────────────────────────────┐ │          │
+│         │  │                                            │ │          │
+│         │  │ Please review the attached valuation       │ │          │
+│         │  │ report and let me know if you have any     │ │          │
+│         │  │ questions.                                 │ │          │
+│         │  │                                            │ │          │
+│         │  └────────────────────────────────────────────┘ │          │
+│         │  This message will be included in the email     │          │
+│         │  body                                            │          │
+│         │                                                  │          │
+│         │  ℹ️  Note: The PDF report will be generated     │          │
+│         │     and sent as an attachment to the            │          │
+│         │     specified email address.                    │          │
+│         │                                                  │          │
+│         ├──────────────────────────────────────────────────┤          │
+│         │                                                  │          │
+│         │              [Cancel]  [Send Email]              │          │
+│         │                                                  │          │
+│         └──────────────────────────────────────────────────┘          │
+│                                                                        │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                         LOADING STATES
+================================================================================
+
+1. INITIAL STATE:
+   ┌──────────────────┐
+   │ ✉️  Send Email   │
+   └──────────────────┘
+
+2. LOADING STATE (after clicking):
+   ┌──────────────────┐
+   │ ⏳ Sending...    │  ← Button disabled, spinner shown
+   └──────────────────┘
+
+3. SUCCESS STATE:
+   ┌──────────────────────────────────────────┐
+   │ ✅ Email sent successfully!              │
+   │    to recipient@example.com              │
+   └──────────────────────────────────────────┘
+   
+   Modal closes automatically
+
+4. ERROR STATE:
+   ┌──────────────────────────────────────────┐
+   │ ❌ Error: Invalid email address          │
+   └──────────────────────────────────────────┘
+   
+   Modal stays open for correction
+
+================================================================================
+                         EMAIL FLOW DIAGRAM
+================================================================================
+
+User Action                    System Response
+───────────                    ───────────────
+
+1. Click "Send Email"    →     Open modal dialog
+                               Show email form
+
+2. Enter email address   →     Validate format
+   Enter message (opt.)        Enable send button
+
+3. Click "Send Email"    →     Show loading state
+                               Disable button
+                               Generate PDF report
+
+4. PDF Generation        →     Create main report
+                               Add client info
+                               Add property details
+                               Add market rate
+                               Add document summary
+                               Merge uploaded PDFs
+
+5. Email Preparation     →     Create email message
+                               Add custom message
+                               Attach PDF file
+
+6. Send Email            →     Connect to SMTP
+                               Send via Gmail
+                               Wait for confirmation
+
+7. Success               →     Show success message
+                               Close modal
+                               Reset form
+
+8. User Verification     →     Check email inbox
+                               Download PDF
+                               Review content
+
+================================================================================
+                         PDF STRUCTURE IN EMAIL
+================================================================================
+
+Email Attachment: valuation_report_11_Darpan.pdf
+
+┌────────────────────────────────────────────────────────────────────────┐
+│ Page 1-2: MAIN REPORT                                                  │
+│ ────────────────────────────────────────────────────────────────────   │
+│                                                                        │
+│   PROPERTY VALUATION REPORT                                            │
+│                                                                        │
+│   Spiral Engineering & Educational Consultancy Pvt. Ltd.               │
+│                                                                        │
+│   CLIENT INFORMATION                                                   │
+│   ┌──────────────────────────────────────────────────────────────┐   │
+│   │ Client Name:      Darpan                                     │   │
+│   │ Phone Number:     9856030801                                 │   │
+│   │ Road Name:        Syngja                    ← SEPARATE       │   │
+│   │ Street Number:    12                        ← SEPARATE       │   │
+│   │ Report Date:      2025-11-17 14:11                           │   │
+│   └──────────────────────────────────────────────────────────────┘   │
+│                                                                        │
+│   PROPERTY DETAILS                                                     │
+│   ┌──────────────────────────────────────────────────────────────┐   │
+│   │ Land Area:        N/A                                        │   │
+│   │ Road Access:      N/A                                        │   │
+│   │ Google Map Coords: N/A                                       │   │
+│   └──────────────────────────────────────────────────────────────┘   │
+│                                                                        │
+│   MARKET RATE INFORMATION              ← ALWAYS SHOWN                 │
+│   ┌──────────────────────────────────────────────────────────────┐   │
+│   │ Market Rate Per Unit: N/A                                    │   │
+│   │ Market Rate Value:    N/A                                    │   │
+│   └──────────────────────────────────────────────────────────────┘   │
+│                                                                        │
+│   DOCUMENT SUMMARY                                                     │
+│   ┌──────────────────────────────────────────────────────────────┐   │
+│   │ # │ Type        │ File Name         │ Format │ Date         │   │
+│   ├───┼─────────────┼───────────────────┼────────┼──────────────┤   │
+│   │ 1 │ Citizenship │ Admit.pdf         │  PDF   │ 2025-11-17   │   │
+│   │ 2 │ Citizenship │ B & D T1 2081.pdf │  PDF   │ 2025-11-17   │   │
+│   └──────────────────────────────────────────────────────────────┘   │
+│                                                                        │
+│   Note: 2 PDF document(s) are attached at the end of this report.     │
+│         Each document starts on a new page.                            │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────┐
+│ Page 3: SEPARATOR PAGE                                                 │
+│ ────────────────────────────────────────────────────────────────────   │
+│                                                                        │
+│                                                                        │
+│                        ATTACHED DOCUMENTS                              │
+│                                                                        │
+│         The following pages contain all the uploaded                   │
+│         documents for this valuation. Each document                    │
+│         is presented in its original format.                           │
+│                                                                        │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────┐
+│ Page 4-X: Admit.pdf                                                    │
+│ ────────────────────────────────────────────────────────────────────   │
+│                                                                        │
+│   [Full content of Admit.pdf]                                          │
+│   ← STARTS ON NEW PAGE                                                 │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────┐
+│ Page X+1-Y: B & D T1 2081.pdf                                          │
+│ ────────────────────────────────────────────────────────────────────   │
+│                                                                        │
+│   [Full content of B & D T1 2081.pdf]                                  │
+│   ← STARTS ON NEW PAGE (not continuing from previous)                  │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                         EMAIL CONTENT PREVIEW
+================================================================================
+
+┌────────────────────────────────────────────────────────────────────────┐
+│ From: oncampusjmc@gmail.com                                            │
+│ To: client@example.com                                                 │
+│ Subject: Property Valuation Report - Darpan                            │
+│ Attachment: valuation_report_11_Darpan.pdf (2.5 MB)                    │
+├────────────────────────────────────────────────────────────────────────┤
+│                                                                        │
+│ Dear Recipient,                                                        │
+│                                                                        │
+│ Please find attached the property valuation report for Darpan.         │
+│                                                                        │
+│ Report Details:                                                        │
+│ - Client Name: Darpan                                                  │
+│ - Phone: 9856030801                                                    │
+│ - Property Address: Syngja 12                                          │
+│ - Report Date: 2025-11-17 14:11                                        │
+│                                                                        │
+│ Additional Message:                                                    │
+│ Please review the attached valuation report and let me know if you     │
+│ have any questions.                                                    │
+│                                                                        │
+│ This report has been generated by Spiral Engineering & Educational     │
+│ Consultancy Pvt. Ltd.                                                  │
+│                                                                        │
+│ Best regards,                                                          │
+│ Spiral Engineering & Educational Consultancy Pvt. Ltd.                 │
+│ Engineering Excellence, Educational Innovation                         │
+│                                                                        │
+│ 📎 valuation_report_11_Darpan.pdf                                      │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                         QUICK REFERENCE
+================================================================================
+
+BUTTONS:
+┌──────────────────────┬─────────────┬──────────────────────────────────┐
+│ Button               │ Color       │ Action                           │
+├──────────────────────┼─────────────┼──────────────────────────────────┤
+│ Update Valuation     │ Blue        │ Save changes to valuation        │
+│ Create PDF Report    │ Green       │ Download PDF to computer         │
+│ Send Email           │ Light Blue  │ Open email modal, send PDF       │
+└──────────────────────┴─────────────┴──────────────────────────────────┘
+
+SHORTCUTS:
+• Click "Send Email" → Modal opens
+• Enter email → Press Tab → Enter message
+• Press Enter or click "Send Email" → Email sent
+
+TIPS:
+✓ Test with your own email first
+✓ Check spam folder if not received
+✓ Add meaningful custom messages
+✓ Verify email address before sending
+✓ Wait for confirmation message
+
+================================================================================

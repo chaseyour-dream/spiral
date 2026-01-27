@@ -1,0 +1,2123 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Valuation Services - Spiral Engineering & Educational Consultancy{% endblock %}
+
+{% block content %}
+<style>
+    /* Custom dark blue styling for camera buttons */
+    .camera-btn {
+        color: #003366 !important;
+        border-color: #003366 !important;
+    }
+    
+    .camera-btn:hover {
+        background-color: #003366 !important;
+        color: white !important;
+        border-color: #003366 !important;
+    }
+    
+    .camera-btn:focus {
+        box-shadow: 0 0 0 0.25rem rgba(0, 51, 102, 0.25) !important;
+    }
+    
+    /* Toast notification styling */
+    .toast-container {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 9999;
+    }
+    
+    .custom-toast {
+        min-width: 300px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .custom-toast .toast-header {
+        font-weight: 600;
+    }
+    
+    .toast-success .toast-header {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .toast-error .toast-header {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    
+    .toast-warning .toast-header {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .toast-info .toast-header {
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+</style>
+
+<!-- Toast Notification Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-12">
+            <!-- File List View -->
+            <div id="fileListView">
+                <div class="card">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-folder-open me-2"></i>
+                            Valuation Files
+                        </h4>
+                        {% if is_admin %}
+                        <button type="button" class="btn btn-light" onclick="showCreateForm()">
+                            <i class="fas fa-plus me-2"></i>Create File
+                        </button>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        {% if valuations %}
+                            <!-- Valuations exist - show list -->
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Client Name</th>
+                                            <th>Phone Number</th>
+                                            <th>Property Address</th>
+                                            <th>Files Count</th>
+                                            <th>Created Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for valuation in valuations %}
+                                        <tr>
+                                            <td>{{ valuation.id }}</td>
+                                            <td>{{ valuation.client_name|default:"-" }}</td>
+                                            <td>{{ valuation.client_phone|default:"-" }}</td>
+                                            <td>{{ valuation.property_address|default:"-" }}</td>
+                                            <td>
+                                                <span class="badge bg-info">{{ valuation.files.count }} files</span>
+                                            </td>
+                                            <td>{{ valuation.created_at|date:"Y-m-d H:i" }}</td>
+                                            <td>
+                                                <span class="badge bg-success">
+                                                    Active
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                                            onclick="editValuation({{ valuation.id }})">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                            onclick="deleteValuation({{ valuation.id }})">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <!-- No valuations - show empty state -->
+                            <div class="text-center py-5">
+                                {% if is_admin %}
+                                    <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                                    <h4 class="text-muted">No valuation records created</h4>
+                                    <p class="text-muted">Get started by creating your first valuation record</p>
+                                    <button type="button" class="btn btn-primary btn-lg" onclick="showCreateForm()">
+                                        <i class="fas fa-plus me-2"></i>Create Your First Valuation
+                                    </button>
+                                {% else %}
+                                    <i class="fas fa-lock fa-4x text-muted mb-3"></i>
+                                    <h4 class="text-muted">No Valuations Available</h4>
+                                    <p class="text-muted">You don't have permission to view valuations. Please contact an administrator for assistance.</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if is_admin %}
+            <!-- Create Form View (Initially Hidden) -->
+            <div id="createFormView" style="display: none;">
+                <div class="card">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-file-contract me-2"></i>
+                            {% if file %}Edit Valuation File{% else %}Create New Valuation File{% endif %}
+                        </h4>
+                        <button type="button" class="btn btn-light" onclick="showFileList()">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Files
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <form id="valuationForm" action="{% if valuation %}/valuation/valuations/{{ valuation.id }}/edit/{% else %}/valuation/files/create/{% endif %}" method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <!-- Client Information Section -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-success mb-3">
+                                        <i class="fas fa-user me-2"></i>
+                                        Client Information {% if file %}- Edit{% else %}{% endif %}
+                                    </h5>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="clientName" class="form-label">Client Name *</label>
+                                    <input type="text" class="form-control" id="clientName" name="client_name" value="{% if valuation %}{{ valuation.client_name }}{% endif %}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="clientPhone" class="form-label">Client Phone Number *</label>
+                                    <input type="tel" class="form-control" id="clientPhone" name="client_phone" value="{% if valuation %}{{ valuation.client_phone }}{% endif %}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="roadName" class="form-label">Road Name</label>
+                                    <input type="text" class="form-control" id="roadName" name="road_name" value="{% if valuation %}{{ valuation.property_address }}{% endif %}" placeholder="Enter road name">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="streetNumber" class="form-label">Street Number</label>
+                                    <input type="text" class="form-control" id="streetNumber" name="street_number" placeholder="Enter street number">
+                                </div>
+                            </div>
+
+                            <!-- Documents Section -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5 class="text-success mb-3">
+                                        <i class="fas fa-file-alt me-2"></i>
+                                        Documents
+                                    </h5>
+                                    <p class="text-muted mb-4">Please upload or capture photos for each document (optional):</p>
+                                </div>
+                                
+                                <!-- Market Rate Section -->
+                                <div class="col-12 mb-4">
+                                    <div class="card border-success">
+                                        <div class="card-header bg-success text-white">
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-chart-line me-2"></i>
+                                                Market Rate Information
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="marketRateUnit" class="form-label">Market Rate Unit</label>
+                                                    <select class="form-select" id="marketRateUnit" name="market_rate_unit">
+                                                        <option value="">Select Unit</option>
+                                                        <option value="sqft">Square Feet</option>
+                                                        <option value="sqm">Square Meter</option>
+                                                        <option value="ropani">रोपनी (Ropani)</option>
+                                                        <option value="ana">आना (Ana)</option>
+                                                        <option value="haat">हाट (Haat)</option>
+                                                        <option value="bigha">बिघा (Bigha)</option>
+                                                        <option value="katha">कठा (Katha)</option>
+                                                        <option value="dhur">धुर (Dhur)</option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="marketRateValue" class="form-label">Market Rate Value</label>
+                                                    <input type="text" class="form-control" id="marketRateValue" name="market_rate_value" placeholder="Enter market rate value">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Google Map Location Section -->
+                                <div class="col-12 mb-4">
+                                    <div class="card border-success">
+                                        <div class="card-header bg-success text-white">
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-map-marked-alt me-2"></i>
+                                                Google Map Location
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-8 mb-3">
+                                                    <label for="googleMapCoordinates" class="form-label">Google Map Coordinates</label>
+                                                    <input type="text" class="form-control" id="googleMapCoordinates" name="google_map_coordinates" 
+                                                           value="{% if file %}{{ file.google_map_coordinates }}{% endif %}" placeholder="Enter coordinates manually or use 'Select Location' button">
+                                                    <small class="text-muted">Format: Latitude, Longitude (e.g., 27.7172, 85.3240)</small>
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <label class="form-label d-block">&nbsp;</label>
+                                                    <button type="button" class="btn btn-success w-100" onclick="openGoogleMaps()">
+                                                        <i class="fas fa-map me-2"></i>Select Location
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-12">
+                                                    <div id="locationPreview" class="mt-2" style="display: none;">
+                                                        <div class="alert alert-info d-flex align-items-center">
+                                                            <i class="fas fa-map-pin me-2"></i>
+                                                            <div>
+                                                                <strong>Selected Location:</strong> <span id="locationText"></span><br>
+                                                                <small class="text-muted">Coordinates: <span id="coordinatesText"></span></small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Property Measurements Section -->
+                                <div class="col-12 mb-4">
+                                    <div class="card border-info">
+                                        <div class="card-header bg-info text-white">
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-ruler-combined me-2"></i>
+                                                Property Measurements
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="plotNo" class="form-label">Plot No</label>
+                                                    <input type="text" class="form-control" id="plotNo" name="plot_no" 
+                                                           value="{% if valuation %}{{ valuation.plot_no }}{% endif %}" placeholder="Enter plot number">
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="area" class="form-label">Area</label>
+                                                    <input type="number" step="0.01" class="form-control" id="area" name="area" 
+                                                           value="{% if valuation %}{{ valuation.area }}{% endif %}" placeholder="Enter area">
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="fieldMeasurement" class="form-label">Field Measurement</label>
+                                                    <input type="text" class="form-control" id="fieldMeasurement" name="field_measurement" 
+                                                           value="{% if valuation %}{{ valuation.field_measurement }}{% endif %}" placeholder="Enter field measurement">
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="areaUnit" class="form-label">Area Unit (Sq.Ft / Sq.M)</label>
+                                                    <input type="text" class="form-control" id="areaUnit" name="area_unit" 
+                                                           value="{% if valuation %}{{ valuation.area_unit }}{% endif %}" placeholder="e.g., Sq.Ft, Sq.M, etc.">
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="minimumLength" class="form-label">Minimum Length</label>
+                                                    <input type="number" step="0.01" class="form-control" id="minimumLength" name="minimum_length" 
+                                                           value="{% if valuation %}{{ valuation.minimum_length }}{% endif %}" placeholder="Enter minimum length">
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label for="minimumBreadth" class="form-label">Minimum Breadth</label>
+                                                    <input type="number" step="0.01" class="form-control" id="minimumBreadth" name="minimum_breadth" 
+                                                           value="{% if valuation %}{{ valuation.minimum_breadth }}{% endif %}" placeholder="Enter minimum breadth">
+                                                </div>
+                                                <div class="col-md-12 mb-3">
+                                                    <label for="buildingMeasurement" class="form-label">Building Measurement</label>
+                                                    <input type="text" class="form-control" id="buildingMeasurement" name="building_measurement" 
+                                                           value="{% if valuation %}{{ valuation.building_measurement }}{% endif %}" placeholder="Enter building measurement">
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <label for="groundFloorArea" class="form-label">Ground Floor Area</label>
+                                                    <input type="number" step="0.01" class="form-control" id="groundFloorArea" name="ground_floor_area" 
+                                                           value="{% if valuation %}{{ valuation.ground_floor_area }}{% endif %}" placeholder="Enter ground floor area">
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <label for="firstFloorArea" class="form-label">First Floor Area</label>
+                                                    <input type="number" step="0.01" class="form-control" id="firstFloorArea" name="first_floor_area" 
+                                                           value="{% if valuation %}{{ valuation.first_floor_area }}{% endif %}" placeholder="Enter first floor area">
+                                                </div>
+                                                <div class="col-md-4 mb-3">
+                                                    <label for="secondFloorArea" class="form-label">Second Floor Area</label>
+                                                    <input type="number" step="0.01" class="form-control" id="secondFloorArea" name="second_floor_area" 
+                                                           value="{% if valuation %}{{ valuation.second_floor_area }}{% endif %}" placeholder="Enter second floor area">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Document Fields -->
+                            <div class="row" id="documentsContainer">
+                                <!-- Nagrita -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">नगरिता (Nagrita)</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            {% if files %}
+                                            <!-- Display existing files for this document type -->
+                                            {% for file in files %}
+                                            {% if file.file_type == 'citizenship' %}
+                                            <div class="mb-3">
+                                                <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_nagrita_file_{{ file.id }}">
+                                                    <div class="d-flex justify-content-between align-items-start">
+                                                        <div class="flex-grow-1" onclick="openPreview('existing_nagrita_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                            <div class="d-flex align-items-center mb-2">
+                                                                {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                {% else %}
+                                                                <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                {% endif %}
+                                                                <div>
+                                                                    <strong>{{ file.file_name }}</strong><br>
+                                                                    <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                    <small class="text-primary">Click to preview</small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_nagrita_file_{{ file.id }}', {{ file.id }})">
+                                                            <i class="fas fa-trash me-1"></i>Remove
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                            {% endfor %}
+                                            {% endif %}
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="nagrita" onclick="openCamera('nagrita')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="nagrita" onclick="document.getElementById('nagrita-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="nagrita-file" class="d-none" 
+                                                       name="nagrita" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'nagrita')">
+                                                <div id="nagrita-preview" class="mt-2"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Lalpurja -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">लालपुर्जा (Lalpurja)</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="lalpurja" onclick="openCamera('lalpurja')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="lalpurja" onclick="document.getElementById('lalpurja-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="lalpurja-file" class="d-none" 
+                                                       name="lalpurja" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'lalpurja')">
+                                                <div id="lalpurja-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'land_ownership' %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_lalpurja_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_lalpurja_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_lalpurja_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tiro Treko -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">तिरो ट्रेको (Tiro Treko)</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="tiro_treko" onclick="openCamera('tiro_treko')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="tiro_treko" onclick="document.getElementById('tiro_treko-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="tiro_treko-file" class="d-none" 
+                                                       name="tiro_treko" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'tiro_treko')">
+                                                <div id="tiro_treko-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'tax_clearance' %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_tiro_treko_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_tiro_treko_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_tiro_treko_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Napi Naksa -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">नापी नक्सा (Napi Naksa)</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="napi_naksa" onclick="openCamera('napi_naksa')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="napi_naksa" onclick="document.getElementById('napi_naksa-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="napi_naksa-file" class="d-none" 
+                                                       name="napi_naksa" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'napi_naksa')">
+                                                <div id="napi_naksa-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'blueprint' and 'napi' in file.file_name|lower %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_napi_naksa_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_napi_naksa_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_napi_naksa_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Charkilla -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">चारकिल्ला (Charkilla)</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="charkilla" onclick="openCamera('charkilla')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="charkilla" onclick="document.getElementById('charkilla-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="charkilla-file" class="d-none" 
+                                                       name="charkilla" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'charkilla')">
+                                                <div id="charkilla-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'other' and 'charkilla' in file.file_name|lower %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_charkilla_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_charkilla_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_charkilla_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Ward Sifaris -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">वडा सिफारिस (Ward Sifaris)</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="ward_sifaris" onclick="openCamera('ward_sifaris')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="ward_sifaris" onclick="document.getElementById('ward_sifaris-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="ward_sifaris-file" class="d-none" 
+                                                       name="ward_sifaris" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'ward_sifaris')">
+                                                <div id="ward_sifaris-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'other' and 'ward' in file.file_name|lower %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_ward_sifaris_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_ward_sifaris_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_ward_sifaris_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Ghar Sampanna -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">घर सम्पन्ना (Ghar Sampanna)</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="ghar_sampanna" onclick="openCamera('ghar_sampanna')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="ghar_sampanna" onclick="document.getElementById('ghar_sampanna-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="ghar_sampanna-file" class="d-none" 
+                                                       name="ghar_sampanna" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'ghar_sampanna')">
+                                                <div id="ghar_sampanna-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'other' and 'sampanna' in file.file_name|lower %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_ghar_sampanna_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_ghar_sampanna_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_ghar_sampanna_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Darta -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">दर्ता (Darta)</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="darta" onclick="openCamera('darta')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="darta" onclick="document.getElementById('darta-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="darta-file" class="d-none" 
+                                                       name="darta" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'darta')">
+                                                <div id="darta-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'other' and 'darta' in file.file_name|lower %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_darta_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_darta_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_darta_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Renew -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">नवीकरण (Renew)</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="renew" onclick="openCamera('renew')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="renew" onclick="document.getElementById('renew-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="renew-file" class="d-none" 
+                                                       name="renew" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'renew')">
+                                                <div id="renew-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'other' and 'renew' in file.file_name|lower %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_renew_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_renew_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_renew_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Valuation Report -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">Valuation Report</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="valuation_report" onclick="openCamera('valuation_report')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="valuation_report" onclick="document.getElementById('valuation_report-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="valuation_report-file" class="d-none" 
+                                                       name="valuation_report" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'valuation_report')">
+                                                <div id="valuation_report-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'other' and 'valuation' in file.file_name|lower and 'report' in file.file_name|lower %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_valuation_report_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_valuation_report_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_valuation_report_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Site Plan -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">Site Plan</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="site_plan" onclick="openCamera('site_plan')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="site_plan" onclick="document.getElementById('site_plan-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="site_plan-file" class="d-none" 
+                                                       name="site_plan" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'site_plan')">
+                                                <div id="site_plan-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'blueprint' and 'site' in file.file_name|lower and 'plan' in file.file_name|lower %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_site_plan_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_site_plan_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_site_plan_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Other -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="card border-secondary">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0">Other Documents</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            {% if file and file.file_type == 'other' and file.file %}
+                                            <!-- Display existing file with preview functionality -->
+                                            <div class="mb-3">
+                                                <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_other_file">
+                                                    <div class="d-flex justify-content-between align-items-start">
+                                                        <div class="flex-grow-1" onclick="openPreview('existing_other_file', '{{ file.file_name }}', '{% if file.file_name|lower|slice:"-4:" == ".txt" %}text/plain{% else %}application/pdf{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                            <div class="d-flex align-items-center mb-2">
+                                                                {% if file.file_name|lower|slice:"-4:" == ".jpg" or file.file_name|lower|slice:"-5:" == ".jpeg" or file.file_name|lower|slice:"-4:" == ".png" %}
+                                                                <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                {% elif file.file_name|lower|slice:"-4:" == ".txt" %}
+                                                                <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                {% else %}
+                                                                <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                {% endif %}
+                                                                <div>
+                                                                    <strong>{{ file.file_name }}</strong><br>
+                                                                    <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                    <small class="text-primary">Click to preview</small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_other_file', 'other')">
+                                                            <i class="fas fa-trash me-1"></i>Remove
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                            <div class="d-grid gap-2">
+                                                <button type="button" class="btn btn-outline-primary camera-btn" 
+                                                        data-document="other" onclick="openCamera('other')">
+                                                    <i class="fas fa-camera me-2"></i>Camera
+                                                </button>
+                                                <button type="button" class="btn btn-outline-success upload-btn" 
+                                                        data-document="other" onclick="document.getElementById('other-file').click()">
+                                                    <i class="fas fa-upload me-2"></i>Upload
+                                                </button>
+                                                <input type="file" id="other-file" class="d-none" 
+                                                       name="other" accept="image/*,.pdf" multiple onchange="handleFileSelect(this, 'other')">
+                                                <div id="other-preview" class="mt-2"></div>
+                                                
+                                                {% if files %}
+                                                <!-- Display existing files for this document type -->
+                                                {% for file in files %}
+                                                {% if file.file_type == 'other' %}
+                                                {% if 'charkilla' not in file.file_name|lower and 'ward' not in file.file_name|lower and 'sampanna' not in file.file_name|lower and 'darta' not in file.file_name|lower and 'renew' not in file.file_name|lower and 'valuation' not in file.file_name|lower and 'report' not in file.file_name|lower %}
+                                                <div class="mb-3">
+                                                    <div class="file-item mb-2 p-2 border rounded cursor-pointer" id="existing_other_file_{{ file.id }}">
+                                                        <div class="d-flex justify-content-between align-items-start">
+                                                            <div class="flex-grow-1" onclick="openPreview('existing_other_file_{{ file.id }}', '{{ file.file_name }}', '{% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" %}image/jpeg{% elif file.file.name|lower|slice:"-4:" == ".png" %}image/png{% elif file.file.name|lower|slice:"-4:" == ".pdf" %}application/pdf{% else %}application/octet-stream{% endif %}', '/valuation/files/{{ file.id }}/view/', true)">
+                                                                <div class="d-flex align-items-center mb-2">
+                                                                    {% if file.file.name|lower|slice:"-4:" == ".jpg" or file.file.name|lower|slice:"-5:" == ".jpeg" or file.file.name|lower|slice:"-4:" == ".png" %}
+                                                                    <img src="/valuation/files/{{ file.id }}/view/" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".pdf" %}
+                                                                    <i class="fas fa-file-pdf fa-2x text-danger me-2"></i>
+                                                                    {% elif file.file.name|lower|slice:"-4:" == ".txt" %}
+                                                                    <i class="fas fa-file-alt fa-2x text-info me-2"></i>
+                                                                    {% else %}
+                                                                    <i class="fas fa-file fa-2x text-secondary me-2"></i>
+                                                                    {% endif %}
+                                                                    <div>
+                                                                        <strong>{{ file.file_name }}</strong><br>
+                                                                        <small class="text-muted">Type: {{ file.get_file_type_display }}</small><br>
+                                                                        <small class="text-primary">Click to preview</small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <button type="button" class="btn btn-sm btn-danger" onclick="removeExistingFile('existing_other_file_{{ file.id }}', {{ file.id }})">
+                                                                <i class="fas fa-trash me-1"></i>Remove
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                                {% endif %}
+                                                {% endfor %}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="row mt-4">
+                                <div class="col-12 text-center">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i>{% if file %}Update Valuation File{% else %}Create Valuation File{% endif %}
+                                    </button>
+                                    {% if valuation %}
+                                    <button type="button" class="btn btn-success btn-lg ms-3" onclick="generatePDF({{ valuation.id }})">
+                                        <i class="fas fa-file-pdf me-2"></i>Create PDF Report
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-lg ms-3" onclick="showEmailModal({{ valuation.id }})">
+                                        <i class="fas fa-envelope me-2"></i>Send Email
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden camera input -->
+<input type="file" id="camera-input" class="d-none" accept="image/*" capture="environment">
+
+<!-- Full Screen Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="previewModalLabel">
+                    <i class="fas fa-eye me-2"></i>
+                    <span id="previewTitle">Document Preview</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body bg-dark d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+                <div id="previewContent" class="text-center">
+                    <!-- Preview content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer bg-dark">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Close
+                </button>
+                <button type="button" class="btn btn-primary" id="downloadBtn">
+                    <i class="fas fa-download me-2"></i>Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Email Modal -->
+<div class="modal fade" id="emailModal" tabindex="-1" aria-labelledby="emailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="emailModalLabel">
+                    <i class="fas fa-envelope me-2"></i>Send PDF Report via Email
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="emailForm">
+                    <div class="mb-3">
+                        <label for="recipientEmail" class="form-label">
+                            <i class="fas fa-at me-2"></i>Recipient Email Address *
+                        </label>
+                        <input type="email" class="form-control" id="recipientEmail" name="recipient_email" 
+                               placeholder="example@email.com" required>
+                        <div class="form-text">Enter the email address where you want to send the PDF report</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="emailMessage" class="form-label">
+                            <i class="fas fa-comment me-2"></i>Message (Optional)
+                        </label>
+                        <textarea class="form-control" id="emailMessage" name="email_message" rows="4" 
+                                  placeholder="Enter a custom message to include in the email..."></textarea>
+                        <div class="form-text">This message will be included in the email body</div>
+                    </div>
+                    <div class="alert bg-success text-white mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> The PDF report will be generated and sent as an attachment to the specified email address.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn text-white" style="background-color: #003366;" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-danger text-white" id="sendEmailBtn" onclick="sendEmailWithPDF()">
+                    <i class="fas fa-paper-plane me-2"></i>Send Email
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+// Toast Notification Function
+function showToast(message, type = 'success') {
+    const toastContainer = document.getElementById('toastContainer');
+    const toastId = 'toast-' + Date.now();
+    
+    const iconMap = {
+        'success': 'fa-check-circle',
+        'error': 'fa-exclamation-circle',
+        'warning': 'fa-exclamation-triangle',
+        'info': 'fa-info-circle'
+    };
+    
+    const titleMap = {
+        'success': 'Success',
+        'error': 'Error',
+        'warning': 'Warning',
+        'info': 'Information'
+    };
+    
+    const icon = iconMap[type] || iconMap['info'];
+    const title = titleMap[type] || titleMap['info'];
+    
+    const toastHTML = `
+        <div id="${toastId}" class="toast custom-toast toast-${type}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="5000">
+            <div class="toast-header">
+                <i class="fas ${icon} me-2"></i>
+                <strong class="me-auto">${title}</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">
+                ${message}
+            </div>
+        </div>
+    `;
+    
+    toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+    
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement);
+    toast.show();
+    
+    // Remove toast from DOM after it's hidden
+    toastElement.addEventListener('hidden.bs.toast', function() {
+        toastElement.remove();
+    });
+}
+
+// Global functions
+function showCreateForm() {
+    document.getElementById('fileListView').style.display = 'none';
+    document.getElementById('createFormView').style.display = 'block';
+}
+
+function showFileList() {
+    document.getElementById('createFormView').style.display = 'none';
+    document.getElementById('fileListView').style.display = 'block';
+}
+
+// Camera functionality
+let currentDocumentField = '';
+
+// Check if we're in edit mode and populate fields accordingly
+document.addEventListener('DOMContentLoaded', function() {
+    {% if file %}
+        // We're in edit mode, show the form directly
+        document.getElementById('fileListView').style.display = 'none';
+        document.getElementById('createFormView').style.display = 'block';
+        
+        // Initialize uploadedFiles with existing files
+        {% if files %}
+        {% for file in files %}
+        {% if file.file_type == 'citizenship' %}
+        if (!uploadedFiles['nagrita']) {
+            uploadedFiles['nagrita'] = [];
+        }
+        // Note: Existing files are not added to uploadedFiles as they're already saved
+        {% endif %}
+        {% if file.file_type == 'land_ownership' %}
+        if (!uploadedFiles['lalpurja']) {
+            uploadedFiles['lalpurja'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'tax_clearance' %}
+        if (!uploadedFiles['tiro_treko']) {
+            uploadedFiles['tiro_treko'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'blueprint' and 'napi' in file.file_name|lower %}
+        if (!uploadedFiles['napi_naksa']) {
+            uploadedFiles['napi_naksa'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'blueprint' and 'site' in file.file_name|lower and 'plan' in file.file_name|lower %}
+        if (!uploadedFiles['site_plan']) {
+            uploadedFiles['site_plan'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'other' and 'charkilla' in file.file_name|lower %}
+        if (!uploadedFiles['charkilla']) {
+            uploadedFiles['charkilla'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'other' and 'ward' in file.file_name|lower %}
+        if (!uploadedFiles['ward_sifaris']) {
+            uploadedFiles['ward_sifaris'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'other' and 'sampanna' in file.file_name|lower %}
+        if (!uploadedFiles['ghar_sampanna']) {
+            uploadedFiles['ghar_sampanna'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'other' and 'darta' in file.file_name|lower %}
+        if (!uploadedFiles['darta']) {
+            uploadedFiles['darta'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'other' and 'renew' in file.file_name|lower %}
+        if (!uploadedFiles['renew']) {
+            uploadedFiles['renew'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'other' and 'valuation' in file.file_name|lower and 'report' in file.file_name|lower %}
+        if (!uploadedFiles['valuation_report']) {
+            uploadedFiles['valuation_report'] = [];
+        }
+        {% endif %}
+        {% if file.file_type == 'other' %}
+        {% if 'charkilla' not in file.file_name|lower and 'ward' not in file.file_name|lower and 'sampanna' not in file.file_name|lower and 'darta' not in file.file_name|lower and 'renew' not in file.file_name|lower and 'valuation' not in file.file_name|lower and 'report' not in file.file_name|lower %}
+        if (!uploadedFiles['other']) {
+            uploadedFiles['other'] = [];
+        }
+        {% endif %}
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+        
+        // Parse and populate road name and street number from property_address
+        const propertyAddress = "{{ valuation.property_address|default:'' }}";
+        if (propertyAddress) {
+            const parts = propertyAddress.split(' ');
+            if (parts.length > 0) {
+                document.getElementById('roadName').value = parts.slice(0, -1).join(' ');
+                document.getElementById('streetNumber').value = parts[parts.length - 1];
+            }
+        }
+        
+        // Populate market rate fields from valuation model
+        const marketRateUnit = "{{ valuation.market_rate_unit|default:'' }}";
+        const marketRateValue = "{{ valuation.market_rate_value|default:'' }}";
+        
+        if (marketRateUnit) {
+            const unitSelect = document.getElementById('marketRateUnit');
+            for (let option of unitSelect.options) {
+                if (option.value === marketRateUnit) {
+                    option.selected = true;
+                    break;
+                }
+            }
+        }
+        
+        if (marketRateValue) {
+            document.getElementById('marketRateValue').value = marketRateValue;
+        }
+    {% endif %}
+});
+
+function openCamera(documentType) {
+    currentDocumentField = documentType;
+    const cameraInput = document.getElementById('camera-input');
+    cameraInput.click();
+}
+
+// Global variable to store uploaded files
+let uploadedFiles = {};
+
+function handleFileSelect(input, documentType) {
+    const files = input.files;
+    const previewDiv = document.getElementById(documentType + '-preview');
+    
+    console.log('handleFileSelect called for:', documentType);
+    console.log('Files selected:', files.length);
+    console.log('File objects:', files);
+    
+    // Store files in global variable as an array (append to existing files)
+    if (!uploadedFiles[documentType]) {
+        uploadedFiles[documentType] = [];
+    }
+    uploadedFiles[documentType] = [...uploadedFiles[documentType], ...Array.from(files)];
+    console.log('Updated uploadedFiles:', uploadedFiles);
+    
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const fileId = documentType + '_' + Date.now() + '_' + i;
+        
+        const fileItem = document.createElement('div');
+        fileItem.className = 'file-item mb-2 p-2 border rounded cursor-pointer';
+        fileItem.id = fileId;
+        
+        // Create preview based on file type
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                fileItem.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1" onclick="openPreview('${fileId}', '${file.name}', '${file.type}', '${e.target.result}')">
+                            <div class="d-flex align-items-center mb-2">
+                                <img src="${e.target.result}" class="img-thumbnail me-2" style="width: 60px; height: 60px; object-fit: cover;">
+                                <div>
+                                    <strong>${file.name}</strong><br>
+                                    <small class="text-muted">Size: ${(file.size / 1024).toFixed(2)} KB | Type: ${file.type}</small><br>
+                                    <small class="text-primary">Click to preview</small>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="removeFile('${fileId}')">
+                            <i class="fas fa-trash me-1"></i>Remove
+                        </button>
+                    </div>
+                `;
+                
+                // Store file data for preview
+                fileItem.dataset.fileData = e.target.result;
+                fileItem.dataset.fileName = file.name;
+                fileItem.dataset.fileType = file.type;
+            };
+            reader.readAsDataURL(file);
+        } else if (file.type === 'application/pdf') {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                fileItem.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1" onclick="openPreview('${fileId}', '${file.name}', '${file.type}', '${e.target.result}')">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-file-pdf fa-3x text-danger me-3"></i>
+                                <div>
+                                    <strong>${file.name}</strong><br>
+                                    <small class="text-muted">Size: ${(file.size / 1024).toFixed(2)} KB | PDF Document</small><br>
+                                    <small class="text-primary">Click to preview</small>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="removeFile('${fileId}')">
+                            <i class="fas fa-trash me-1"></i>Remove
+                        </button>
+                    </div>
+                `;
+                
+                // Store file data for preview
+                fileItem.dataset.fileData = e.target.result;
+                fileItem.dataset.fileName = file.name;
+                fileItem.dataset.fileType = file.type;
+            };
+            reader.readAsDataURL(file);
+        } else {
+            fileItem.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1" onclick="openPreview('${fileId}', '${file.name}', '${file.type}', '')">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-file fa-3x text-secondary me-3"></i>
+                            <div>
+                                <strong>${file.name}</strong><br>
+                                <small class="text-muted">Size: ${(file.size / 1024).toFixed(2)} KB | Type: ${file.type}</small><br>
+                                <small class="text-primary">Click to preview</small>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeFile('${fileId}')">
+                        <i class="fas fa-trash me-1"></i>Remove
+                    </button>
+                </div>
+            `;
+            
+            // Store file data for preview
+            fileItem.dataset.fileName = file.name;
+            fileItem.dataset.fileType = file.type;
+        }
+        
+        previewDiv.appendChild(fileItem);
+    }
+    
+    // Clear the input to allow selecting the same file again
+    input.value = '';
+}
+
+function openPreview(fileId, fileName, fileType, fileData, isUrl = false) {
+    const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+    const previewTitle = document.getElementById('previewTitle');
+    const previewContent = document.getElementById('previewContent');
+    const downloadBtn = document.getElementById('downloadBtn');
+    
+    previewTitle.textContent = fileName;
+    
+    // Clear previous content
+    previewContent.innerHTML = '<div class="text-white text-center p-4"><i class="fas fa-spinner fa-spin fa-3x"></i><br><p class="mt-2">Loading preview...</p></div>';
+    
+    if (isUrl && fileData) {
+        // Fetch the file via AJAX to get the actual data
+        fetch(fileData, {
+            method: 'GET',
+            credentials: 'same-origin', // Include cookies for authentication
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            const url = URL.createObjectURL(blob);
+            
+            if (fileType.startsWith('image/')) {
+                previewContent.innerHTML = `
+                    <img src="${url}" class="img-fluid" style="max-height: 70vh; max-width: 90vw; object-fit: contain;" alt="${fileName}">
+                `;
+            } else if (fileType === 'application/pdf') {
+                previewContent.innerHTML = `
+                    <iframe src="${url}" style="width: 90vw; height: 70vh;" frameborder="0"></iframe>
+                `;
+            } else {
+                previewContent.innerHTML = `
+                    <div class="text-white">
+                        <i class="fas fa-file fa-5x text-secondary mb-3"></i>
+                        <h3>${fileName}</h3>
+                        <p class="lead">File Type: ${fileType}</p>
+                        <p>This file type cannot be previewed. Please download to view.</p>
+                    </div>
+                `;
+            }
+            
+            downloadBtn.onclick = function() {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            };
+            
+            modal.show();
+        })
+        .catch(error => {
+            console.error('Error loading file:', error);
+            previewContent.innerHTML = `
+                <div class="text-white">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h3>Error Loading File</h3>
+                    <p>Unable to load the file for preview. Please try downloading instead.</p>
+                    <button class="btn btn-primary" onclick="window.open('${fileData}', '_blank')">Open in New Tab</button>
+                </div>
+            `;
+            downloadBtn.onclick = function() {
+                window.open(fileData, '_blank');
+            };
+            modal.show();
+        });
+    } else {
+        // Handle base64 data (newly uploaded files)
+        if (fileType.startsWith('image/')) {
+            previewContent.innerHTML = `
+                <img src="${fileData}" class="img-fluid" style="max-height: 70vh; max-width: 90vw; object-fit: contain;" alt="${fileName}">
+            `;
+            downloadBtn.onclick = function() {
+                downloadFile(fileData, fileName);
+            };
+        } else if (fileType === 'application/pdf') {
+            previewContent.innerHTML = `
+                <iframe src="${fileData}" style="width: 90vw; height: 70vh;" frameborder="0"></iframe>
+            `;
+            downloadBtn.onclick = function() {
+                downloadFile(fileData, fileName);
+            };
+        } else {
+            previewContent.innerHTML = `
+                <div class="text-white">
+                    <i class="fas fa-file fa-5x text-secondary mb-3"></i>
+                    <h3>${fileName}</h3>
+                    <p class="lead">File Type: ${fileType}</p>
+                    <p>This file type cannot be previewed. Please download to view.</p>
+                </div>
+            `;
+            downloadBtn.onclick = function() {
+                showToast('Download functionality for this file type would be implemented here.', 'info');
+            };
+        }
+        modal.show();
+    }
+}
+
+function downloadFile(fileData, fileName) {
+    const link = document.createElement('a');
+    link.href = fileData;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function openGoogleMaps() {
+    // Open Google Maps in a new window for location selection
+    const mapsUrl = 'https://www.google.com/maps';
+    const newWindow = window.open(mapsUrl, '_blank', 'width=800,height=600');
+    
+    // Instructions for the user
+    showToast('Google Maps opened! Right-click on your location, copy the coordinates, and paste them in the form.', 'info');
+}
+
+function detectCoordinatesFromClipboard() {
+    // Try to get coordinates from clipboard when user returns from Google Maps
+    navigator.clipboard.readText().then(text => {
+        // Check if the text looks like coordinates (contains comma and numbers)
+        const coordinatePattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
+        if (coordinatePattern.test(text.trim())) {
+            document.getElementById('googleMapCoordinates').value = text.trim();
+            updateLocationPreview(text.trim());
+        }
+    }).catch(err => {
+        // Clipboard access failed, user will need to manually paste
+        console.log('Clipboard access not available');
+    });
+}
+
+function updateLocationPreview(coordinates) {
+    const locationPreview = document.getElementById('locationPreview');
+    const locationText = document.getElementById('locationText');
+    const coordinatesText = document.getElementById('coordinatesText');
+    
+    if (coordinates) {
+        // Show location preview
+        locationPreview.style.display = 'block';
+        locationText.textContent = 'Property Location';
+        coordinatesText.textContent = coordinates;
+        
+        // Create a link to view the location on Google Maps
+        const coords = coordinates.split(',');
+        const lat = coords[0].trim();
+        const lng = coords[1].trim();
+        const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+        
+        // Update location text to be a clickable link
+        locationText.innerHTML = `<a href="${mapUrl}" target="_blank" class="text-decoration-none">View on Google Maps</a>`;
+    } else {
+        locationPreview.style.display = 'none';
+    }
+}
+
+// Auto-detect coordinates when user focuses on the coordinate field
+document.addEventListener('DOMContentLoaded', function() {
+    const coordinatesField = document.getElementById('googleMapCoordinates');
+    
+    coordinatesField.addEventListener('focus', function() {
+        detectCoordinatesFromClipboard();
+    });
+    
+    coordinatesField.addEventListener('input', function() {
+        updateLocationPreview(this.value);
+    });
+    
+    // Handle window focus event (when user returns from Google Maps)
+    window.addEventListener('focus', function() {
+        setTimeout(detectCoordinatesFromClipboard, 1000);
+    });
+});
+
+function removeFile(fileId) {
+    const fileItem = document.getElementById(fileId);
+    if (fileItem) {
+        fileItem.remove();
+        
+        // Extract document type from fileId (format: documentType_timestamp_index)
+        const parts = fileId.split('_');
+        const documentType = parts.slice(0, -2).join('_');
+        
+        // Remove file from global uploadedFiles
+        if (uploadedFiles[documentType]) {
+            const files = uploadedFiles[documentType];
+            const fileIndex = parseInt(parts[parts.length - 1]);
+            
+            // Convert FileList to array, remove the file, and convert back
+            const filesArray = Array.from(files);
+            if (fileIndex < filesArray.length) {
+                filesArray.splice(fileIndex, 1);
+                uploadedFiles[documentType] = filesArray;
+                
+                // If no files left for this document type, remove the entry
+                if (uploadedFiles[documentType].length === 0) {
+                    delete uploadedFiles[documentType];
+                }
+            }
+        }
+    }
+}
+
+function removeExistingFile(elementId, fileId) {
+    const fileItem = document.getElementById(elementId);
+    if (fileItem) {
+        // Get the current URL to determine if we're in edit mode
+        const currentPath = window.location.pathname;
+        let url;
+        
+        if (currentPath.includes('/edit/')) {
+            // We're in edit mode, use the current valuation ID from URL
+            const valuationId = currentPath.match(/\/valuation\/valuations\/(\d+)\/edit\//);
+            if (valuationId) {
+                url = `/valuation/valuations/${valuationId[1]}/edit/`;
+            } else {
+                console.error('Could not determine valuation ID from URL');
+                return;
+            }
+        } else {
+            console.error('removeExistingFile should only be called in edit mode');
+            return;
+        }
+        
+        // Send AJAX request to delete the file
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: `remove_file_id=${fileId}`
+        })
+        .then(response => {
+            console.log('removeExistingFile response status:', response.status);
+            if (!response.ok) {
+                console.log('removeExistingFile response not OK:', response.status, response.statusText);
+                return response.text().then(text => {
+                    console.log('removeExistingFile error response:', text);
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                fileItem.remove();
+                console.log('File removed successfully');
+                // Reload page to show updated state
+                setTimeout(() => {
+                    window.location.reload();
+                }, 500);
+            } else {
+                showToast('Error removing file: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            // Fallback: just remove from DOM
+            fileItem.remove();
+        });
+    }
+}
+
+function openCamera(documentType) {
+    currentDocumentField = documentType;
+    const cameraInput = document.getElementById('camera-input');
+    cameraInput.click();
+}
+
+// Handle camera capture
+document.getElementById('camera-input').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file && currentDocumentField) {
+        // Create a fake input event for the document file input
+        const fileInput = document.getElementById(currentDocumentField + '-file');
+        if (fileInput) {
+            // Create a new FileList-like object
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+            
+            // Trigger the file select handler
+            handleFileSelect(fileInput, currentDocumentField);
+        }
+        
+        // Reset camera input
+        e.target.value = '';
+        currentDocumentField = '';
+    }
+});
+
+// Form submission
+const valuationForm = document.getElementById('valuationForm');
+if (valuationForm) {
+    valuationForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Determine if we're in edit mode
+    const isEditMode = {% if valuation %}true{% else %}false{% endif %};
+    
+    // Check if at least one document is uploaded
+    let hasFile = false;
+    
+    console.log('Current uploadedFiles:', uploadedFiles);
+    console.log('UploadedFiles keys:', Object.keys(uploadedFiles));
+    
+    // Check the global uploadedFiles object
+    for (const documentType in uploadedFiles) {
+        console.log('Checking documentType:', documentType, 'Value:', uploadedFiles[documentType]);
+        if (uploadedFiles[documentType] && uploadedFiles[documentType].length > 0) {
+            hasFile = true;
+            console.log('Found files in:', documentType, 'Count:', uploadedFiles[documentType].length);
+            console.log('File details:', uploadedFiles[documentType]);
+        }
+    }
+    
+    console.log('Final hasFile result:', hasFile);
+    
+    // Validate required fields
+    const clientName = document.getElementById('clientName').value.trim();
+    const clientPhone = document.getElementById('clientPhone').value.trim();
+    
+    if (!clientName) {
+        showToast('Please enter client name.', 'warning');
+        return;
+    }
+    
+    if (!clientPhone) {
+        showToast('Please enter client phone number.', 'warning');
+        return;
+    }
+    
+    // Note: Files are now optional, so we don't check for hasFile
+    
+    // Show loading state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i>${isEditMode ? 'Updating...' : 'Creating...'} Valuation...`;
+    submitBtn.disabled = true;
+    
+    // Create FormData for file upload
+    const formData = new FormData();
+    
+    // Add all form fields except file inputs
+    const formElements = e.target.elements;
+    for (let i = 0; i < formElements.length; i++) {
+        const element = formElements[i];
+        if (element.type !== 'file') {
+            if (element.type === 'checkbox') {
+                formData.append(element.name, element.checked);
+            } else if (element.type === 'radio') {
+                if (element.checked) {
+                    formData.append(element.name, element.value);
+                }
+            } else {
+                formData.append(element.name, element.value);
+            }
+        }
+    }
+    
+    // Add files from the global uploadedFiles object
+    for (const documentType in uploadedFiles) {
+        if (uploadedFiles[documentType] && uploadedFiles[documentType].length > 0) {
+            const files = uploadedFiles[documentType];
+            console.log(`DEBUG: ${documentType} has ${files.length} files to upload`);
+            for (let i = 0; i < files.length; i++) {
+                formData.append(documentType, files[i]);
+                console.log('Adding file:', documentType, '-', files[i].name);
+            }
+        }
+    }
+    
+    // Add CSRF token
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (csrfToken) {
+        formData.append('csrfmiddlewaretoken', csrfToken.value);
+    }
+    
+    console.log('FormData files count:', formData.getAll('nagrita').length);
+    
+    // Debug: Log all FormData entries
+    console.log('DEBUG: FormData contents before sending:');
+    for (let pair of formData.entries()) {
+        if (pair[1] instanceof File) {
+            console.log(pair[0] + ':', pair[1].name, '(File)');
+        } else {
+            console.log(pair[0] + ':', pair[1]);
+        }
+    }
+    
+    // Submit the form
+    console.log('Submitting to:', e.target.action);
+    fetch(e.target.action, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+            console.log('Form submission response status:', response.status);
+            if (!response.ok) {
+                console.log('Form submission response not OK:', response.status, response.statusText);
+                return response.text().then(text => {
+                    console.log('Form submission error response text:', text);
+                    showToast('Server error: ' + response.status + ' - ' + text, 'error');
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                });
+            }
+            return response.json();
+        })
+    .then(data => {
+        console.log('Response data:', data);
+        if (data.success) {
+            showToast(`Valuation ${isEditMode ? 'updated' : 'created'} successfully!`, 'success');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            e.target.reset();
+            
+            // Clear global uploadedFiles
+            uploadedFiles = {};
+            
+            // If creating a new valuation, redirect to edit page
+            if (!isEditMode && data.valuation_id) {
+                window.location.href = `/valuation/valuations/${data.valuation_id}/edit/`;
+            } else if (isEditMode) {
+                // After editing, go back to file list
+                window.location.href = '/valuation/';
+            } else {
+                // Fallback: reload current page
+                window.location.reload();
+            }
+        } else {
+            showToast('Error: ' + data.message, 'error');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast(`An error occurred while ${isEditMode ? 'updating' : 'creating'} the valuation: ` + error.message, 'error');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+    });
+}
+
+// Utility functions
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// File management functions
+function viewFile(fileId) {
+}
+
+function editValuation(valuationId) {
+    // Navigate to edit page or show edit modal
+    window.location.href = `/valuation/valuations/${valuationId}/edit/`;
+}
+
+function deleteValuation(valuationId) {
+    if (confirm('Are you sure you want to delete this valuation and all its files?')) {
+        fetch(`/valuation/valuations/${valuationId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCookie('csrftoken'),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => {
+            console.log('deleteValuation response status:', response.status);
+            if (!response.ok) {
+                console.log('deleteValuation response not OK:', response.status, response.statusText);
+                return response.text().then(text => {
+                    console.log('deleteValuation error response:', text);
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                showToast('Error: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('An error occurred while deleting the valuation.', 'error');
+        });
+    }
+}
+
+// PDF Generation function
+function generatePDF(valuationId) {
+    const btn = event.target;
+    const originalHTML = btn.innerHTML;
+    
+    // Show loading state
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating PDF...';
+    btn.disabled = true;
+    
+    // Make request to generate PDF
+    fetch(`/valuation/valuations/${valuationId}/generate-pdf/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.blob();
+    })
+    .then(blob => {
+        // Create download link
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `valuation_report_${valuationId}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+        // Reset button
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+        
+        showToast('PDF report generated successfully!', 'success');
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('An error occurred while generating the PDF: ' + error.message, 'error');
+        
+        // Reset button
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+    });
+}
+
+// Email Modal functions
+let currentValuationId = null;
+
+function showEmailModal(valuationId) {
+    currentValuationId = valuationId;
+    
+    // Clear previous form data
+    document.getElementById('recipientEmail').value = '';
+    document.getElementById('emailMessage').value = '';
+    
+    // Show the modal
+    const emailModal = new bootstrap.Modal(document.getElementById('emailModal'));
+    emailModal.show();
+}
+
+function sendEmailWithPDF() {
+    const recipientEmail = document.getElementById('recipientEmail').value;
+    const emailMessage = document.getElementById('emailMessage').value;
+    const sendBtn = document.getElementById('sendEmailBtn');
+    const originalHTML = sendBtn.innerHTML;
+    
+    // Validate email
+    if (!recipientEmail || !recipientEmail.includes('@')) {
+        showToast('Please enter a valid email address', 'warning');
+        return;
+    }
+    
+    // Show loading state
+    sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sending...';
+    sendBtn.disabled = true;
+    
+    // Prepare form data
+    const formData = new FormData();
+    formData.append('recipient_email', recipientEmail);
+    formData.append('email_message', emailMessage);
+    
+    // Send request
+    fetch(`/valuation/valuations/${currentValuationId}/send-email/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData,
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        if (!response.ok) {
+            return response.json().then(data => {
+                throw new Error(data.message || `HTTP error! status: ${response.status}`);
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            showToast('Email sent successfully to ' + recipientEmail + '!', 'success');
+            
+            // Close modal
+            const emailModal = bootstrap.Modal.getInstance(document.getElementById('emailModal'));
+            emailModal.hide();
+            
+            // Reset form
+            document.getElementById('recipientEmail').value = '';
+            document.getElementById('emailMessage').value = '';
+        } else {
+            showToast('Error: ' + data.message, 'error');
+        }
+        
+        // Reset button
+        sendBtn.innerHTML = originalHTML;
+        sendBtn.disabled = false;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('An error occurred while sending the email: ' + error.message, 'error');
+        
+        // Reset button
+        sendBtn.innerHTML = originalHTML;
+        sendBtn.disabled = false;
+    });
+}
+</script>
+{% endblock %}

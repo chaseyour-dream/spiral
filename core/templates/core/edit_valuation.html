@@ -1,0 +1,207 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Edit Valuation File - KK Engineering{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Edit Valuation File
+                    </h4>
+                    <a href="{% url 'core:valuation' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Files
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form id="editValuationForm" action="{% url 'core:edit_file' file.id %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="file_id" value="{{ file.id }}">
+                        
+                        <!-- Client Information Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-user me-2"></i>
+                                    Client Information
+                                </h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="clientName" class="form-label">Client Name *</label>
+                                <input type="text" class="form-control" id="clientName" name="client_name" 
+                                       value="{{ file.client_name }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="clientPhone" class="form-label">Client Phone Number *</label>
+                                <input type="tel" class="form-control" id="clientPhone" name="client_phone" 
+                                       value="{{ file.client_phone }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="roadName" class="form-label">Road Name</label>
+                                <input type="text" class="form-control" id="roadName" name="road_name" 
+                                       placeholder="Enter road name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="streetNumber" class="form-label">Street Number</label>
+                                <input type="text" class="form-control" id="streetNumber" name="street_number" 
+                                       placeholder="Enter street number">
+                            </div>
+                        </div>
+
+                        <!-- Market Rate Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="card border-primary">
+                                    <div class="card-header bg-primary text-white">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-chart-line me-2"></i>
+                                            Market Rate Information
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label for="marketRateUnit" class="form-label">Market Rate Unit</label>
+                                                <select class="form-select" id="marketRateUnit" name="market_rate_unit">
+                                                    <option value="">Select Unit</option>
+                                                    <option value="ana">आना (Ana)</option>
+                                                    <option value="ropani">रोपनी (Ropani)</option>
+                                                    <option value="haat">हाट (Haat)</option>
+                                                    <option value="bigha">बिघा (Bigha)</option>
+                                                    <option value="katha">कठा (Katha)</option>
+                                                    <option value="dhur">धुर (Dhur)</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label for="marketRateValue" class="form-label">Market Rate Value</label>
+                                                <input type="text" class="form-control" id="marketRateValue" name="market_rate_value" 
+                                                       placeholder="Enter market rate value">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fas fa-file-alt me-2"></i>
+                                    File Information
+                                </h5>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">File Type</label>
+                                <input type="text" class="form-control" value="{{ file.get_file_type_display }}" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">File Name</label>
+                                <input type="text" class="form-control" value="{{ file.file_name }}" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Uploaded At</label>
+                                <input type="text" class="form-control" value="{{ file.uploaded_at|date:'Y-m-d H:i' }}" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Uploaded By</label>
+                                <input type="text" class="form-control" value="{{ file.user.username }}" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Update File
+                                </button>
+                                <a href="{% url 'core:valuation' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Parse property address and populate road name and street number fields
+document.addEventListener('DOMContentLoaded', function() {
+    const propertyAddress = "{{ file.property_address|default:'' }}";
+    if (propertyAddress) {
+        // Try to parse "Road: [name], Street: [number]" format
+        const roadMatch = propertyAddress.match(/Road:\s*([^,]+)/);
+        const streetMatch = propertyAddress.match(/Street:\s*(.+)/);
+        
+        if (roadMatch) {
+            document.getElementById('roadName').value = roadMatch[1].trim();
+        }
+        if (streetMatch) {
+            document.getElementById('streetNumber').value = streetMatch[1].trim();
+        }
+    }
+});
+
+document.getElementById('editValuationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Validate required fields
+    const clientName = document.getElementById('clientName').value.trim();
+    const clientPhone = document.getElementById('clientPhone').value.trim();
+    
+    if (!clientName) {
+        alert('Please enter client name.');
+        return;
+    }
+    
+    if (!clientPhone) {
+        alert('Please enter client phone number.');
+        return;
+    }
+    
+    // Show loading state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+    submitBtn.disabled = true;
+    
+    // Submit the form
+    fetch(e.target.action, {
+        method: 'POST',
+        body: new FormData(e.target),
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            alert('Valuation file updated successfully!');
+            window.location.href = '{% url "core:valuation" %}';
+        } else {
+            alert('Error: ' + data.message);
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while updating the file: ' + error.message);
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+});
+</script>
+{% endblock %}

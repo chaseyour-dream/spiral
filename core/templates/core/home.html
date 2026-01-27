@@ -1,0 +1,398 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Home - Spiral Engineering & Educational Consultancy{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Responsive Styles for Home Page */
+@media (max-width: 992px) {
+    .hero-section .display-4 {
+        font-size: 2.5rem !important;
+    }
+    
+    .hero-section .lead {
+        font-size: 1.1rem !important;
+    }
+    
+    .stat-item {
+        margin-bottom: 30px;
+    }
+    
+    .d-flex.gap-3 {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .d-flex.gap-3 .btn {
+        width: 200px;
+        text-align: center;
+    }
+    
+    /* Fix hero background for tablets */
+    .hero-section {
+        background-attachment: scroll !important;
+        background-position: center !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 40px 0 30px;
+        background-attachment: scroll !important;
+        background-position: center center !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        height: 60vh;
+        display: flex;
+        align-items: flex-end;
+    }
+    
+    .hero-section .container {
+        padding-bottom: 40px !important;
+    }
+    
+    .hero-section .row {
+        justify-content: center;
+        text-align: center;
+    }
+    
+    .hero-section .col-lg-6 {
+        max-width: 100%;
+        flex: 0 0 100%;
+    }
+    
+    .hero-section .display-4 {
+        font-size: 2rem !important;
+        line-height: 1.2;
+    }
+    
+    .hero-section .lead {
+        font-size: 1rem !important;
+    }
+    
+    .stat-item h2 {
+        font-size: 2rem !important;
+    }
+    
+    .stat-item p {
+        font-size: 0.9rem !important;
+    }
+    
+    .card {
+        margin-bottom: 20px;
+    }
+    
+    .section-title {
+        font-size: 1.8rem !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-section {
+        padding: 30px 0 20px;
+        background-attachment: scroll !important;
+        background-position: center center !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        height: 50vh;
+        display: flex;
+        align-items: flex-end;
+    }
+    
+    .hero-section .container {
+        padding-top: 0px !important;
+        padding-bottom: 30px !important;
+    }
+    
+    .hero-section .row {
+        justify-content: center;
+        text-align: center;
+    }
+    
+    .hero-section .col-lg-6 {
+        max-width: 100%;
+        flex: 0 0 100%;
+    }
+    
+    .hero-section .display-4 {
+        font-size: 1.5rem !important;
+        margin-bottom: 1rem !important;
+        text-align: center;
+    }
+    
+    .hero-section .lead {
+        font-size: 0.9rem !important;
+        margin-bottom: 1.5rem !important;
+        text-align: center;
+    }
+    
+    .hero-section .d-flex.gap-3 {
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .stat-item h2 {
+        font-size: 1.5rem !important;
+    }
+    
+    .stat-item p {
+        font-size: 0.8rem !important;
+    }
+    
+    .section-title {
+        font-size: 1.5rem !important;
+        margin-bottom: 30px !important;
+    }
+    
+    .btn {
+        padding: 8px 16px !important;
+        font-size: 0.8rem !important;
+    }
+    
+    .py-5 {
+        padding: 2rem 0 !important;
+    }
+    
+    .mb-4 {
+        margin-bottom: 1.5rem !important;
+    }
+    
+    .container {
+        padding: 0 10px;
+    }
+    
+    /* Particles responsive */
+    .particle {
+        font-size: 15px !important;
+    }
+    
+    /* Additional mobile background fixes */
+    .hero-section::before {
+        background: rgba(0, 0, 0, 0.5) !important;
+    }
+    
+    /* Ensure particles are visible on mobile */
+    .particles-container {
+        opacity: 0.7;
+    }
+    
+    /* Statistics section responsive */
+    .statistics-section .row {
+        text-align: center;
+    }
+    
+    .statistics-section .col-md-3 {
+        margin-bottom: 20px;
+    }
+    
+    /* Features section responsive */
+    .features-section .card {
+        margin-bottom: 20px;
+    }
+    
+    /* About preview responsive */
+    .about-preview .row {
+        flex-direction: column-reverse;
+    }
+    
+    .about-preview .col-lg-6 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    /* CTA section responsive */
+    .cta-section .d-flex {
+        flex-direction: column;
+        gap: 1rem !important;
+    }
+    
+    .cta-section .btn {
+        width: 100%;
+    }
+}
+
+/* Extra small mobile devices */
+@media (max-width: 480px) {
+    .hero-section {
+        background-position: center center !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        height: 45vh;
+        padding: 20px 0 15px !important;
+        display: flex;
+        align-items: flex-end;
+    }
+    
+    .hero-section .container {
+        padding-top: 0px !important;
+        padding-bottom: 25px !important;
+    }
+    
+    .hero-section .row {
+        justify-content: center;
+        text-align: center;
+    }
+    
+    .hero-section .col-lg-6 {
+        max-width: 100%;
+        flex: 0 0 100%;
+    }
+    
+    .hero-section .display-4 {
+        font-size: 1.3rem !important;
+        margin-bottom: 0.8rem !important;
+        text-align: center;
+    }
+    
+    .hero-section .lead {
+        font-size: 0.8rem !important;
+        margin-bottom: 1rem !important;
+        text-align: center;
+    }
+    
+    .hero-section .d-flex.gap-3 {
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem !important;
+    }
+    
+    .particles-container {
+        opacity: 0.6;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="particles-container">
+        <i class="fas fa-cog particle"></i>
+        <i class="fas fa-wrench particle"></i>
+        <i class="fas fa-gear particle"></i>
+        <i class="fas fa-hammer particle"></i>
+        <i class="fas fa-tools particle"></i>
+        <i class="fas fa-microchip particle"></i>
+        <i class="fas fa-bolt particle"></i>
+        <i class="fas fa-atom particle"></i>
+        <i class="fas fa-rocket particle"></i>
+        <i class="fas fa-calculator particle"></i>
+        <i class="fas fa-drafting-compass particle"></i>
+        <i class="fas fa-ruler-combined particle"></i>
+        <i class="fas fa-hard-hat particle"></i>
+        <i class="fas fa-graduation-cap particle"></i>
+        <i class="fas fa-chart-line particle"></i>
+    </div>
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4" style="text-transform: uppercase; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">Welcome to Spiral Engineering</h1>
+                <p class="lead mb-4">Your trusted partner for engineering solutions and educational consultancy. We deliver excellence through innovation and expertise.</p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'core:about' %}" class="btn btn-light btn-lg">Learn More</a>
+                    <a href="{% url 'core:valuation' %}" class="btn btn-outline-light btn-lg">Get Valuation</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5 bg-light statistics-section">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold" style="color: #d51e0aff;" data-target="4000+">0</h2>
+                    <p class="lead">Projects Completed</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold" style="color: #d51e0aff;" data-target="20+">0</h2>
+                    <p class="lead">Expert Professionals</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold" style="color: #d51e0aff;" data-target="16+">0</h2>
+                    <p class="lead">Years of Experience</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold" style="color: #d51e0aff;" data-target="99%">0</h2>
+                    <p class="lead">Client Satisfaction</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 features-section">
+    <div class="container">
+        <h2 class="section-title text-center" style="color: #d51e0aff;">Our Services</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center p-4">
+                    <h4>Engineering Solutions</h4>
+                    <p>Comprehensive engineering services tailored to your specific needs with cutting-edge technology and expertise.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center p-4">
+                    <h4>Educational Consultancy</h4>
+                    <p>Expert guidance and support for educational institutions and students to achieve their academic goals.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 text-center p-4">
+                    <h4>Valuation Services</h4>
+                    <p>Professional valuation services for properties, businesses, and assets with accurate and reliable assessments.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Preview Section -->
+<section class="py-5 bg-light about-preview">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2 class="mb-4" style="color: #d51e0aff;">About Spiral Engineering</h2>
+                <p class="lead" style="text-align: justify;">With over a decade of experience, Spiral Engineering & Educational Consultancy Pvt. Ltd. has established itself as a leader in providing innovative engineering solutions and educational services.</p>
+                <p style="text-align: justify;">Our team of dedicated professionals brings together expertise from various fields to deliver comprehensive solutions that meet the highest standards of quality and excellence.</p>
+                <a href="{% url 'core:about' %}" class="btn btn-light">Learn More About Us</a>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <img src="{% static 'core/images/about.png' %}" alt="About Spiral Engineering" class="img-fluid rounded" style="max-height: 1000px;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+
+<!-- CTA Section -->
+<section class="py-5 bg-dark text-white cta-section">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Get Started?</h2>
+        <p class="lead mb-4">Join hundreds of satisfied clients who trust Spiral Engineering for their needs.</p>
+        <div class="d-flex gap-3 justify-content-center">
+            {% if user.is_authenticated %}
+                <a href="{% url 'core:valuation' %}" class="btn btn-light btn-lg">Access Valuation</a>
+            {% else %}
+                <a href="{% url 'accounts:signup' %}" class="btn btn-light btn-lg">Register Now</a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg">Login</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Sign Up - Spiral Engineering{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Responsive Styles for Signup Page */
+@media (max-width: 992px) {
+    .signup-container {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    
+    .signup-card {
+        margin: 20px 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .container.py-5 {
+        padding: 2rem 15px !important;
+    }
+    
+    .signup-card {
+        margin: 10px 0;
+        padding: 1.5rem !important;
+    }
+    
+    .signup-card h2 {
+        font-size: 1.5rem !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    .signup-card .lead {
+        font-size: 0.9rem !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    .form-label {
+        font-size: 0.9rem !important;
+    }
+    
+    .btn {
+        padding: 10px 20px !important;
+        font-size: 0.9rem !important;
+    }
+    
+    input[type="text"], input[type="email"], input[type="password"] {
+        padding: 8px 12px !important;
+        font-size: 0.9rem !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .container.py-5 {
+        padding: 1rem 10px !important;
+    }
+    
+    .signup-card {
+        margin: 5px 0;
+        padding: 1rem !important;
+    }
+    
+    .signup-card h2 {
+        font-size: 1.3rem !important;
+        margin-bottom: 0.8rem !important;
+    }
+    
+    .signup-card .lead {
+        font-size: 0.8rem !important;
+        margin-bottom: 0.8rem !important;
+    }
+    
+    .form-label {
+        font-size: 0.8rem !important;
+        margin-bottom: 0.5rem !important;
+    }
+    
+    .mb-3 {
+        margin-bottom: 1rem !important;
+    }
+    
+    .btn {
+        padding: 8px 16px !important;
+        font-size: 0.8rem !important;
+    }
+    
+    input[type="text"], input[type="email"], input[type="password"] {
+        padding: 6px 10px !important;
+        font-size: 0.8rem !important;
+    }
+    
+    .text-center p {
+        font-size: 0.8rem !important;
+        margin-bottom: 0.5rem !important;
+    }
+    
+    .text-center a {
+        font-size: 0.8rem !important;
+    }
+    
+    .text-danger {
+        font-size: 0.75rem !important;
+    }
+    
+    .form-text {
+        font-size: 0.75rem !important;
+    }
+    
+    .alert {
+        padding: 0.75rem 1rem !important;
+        font-size: 0.8rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .col-md-6.col-lg-4 {
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+    
+    .signup-card {
+        border-radius: 10px !important;
+    }
+    
+    .d-grid.gap-2 {
+        gap: 0.5rem !important;
+    }
+    
+    .small {
+        font-size: 0.7rem !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm signup-card">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4">Create Account</h2>
+                    <p class="text-center text-muted mb-4">Join Spiral Engineering & Educational Consultancy</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small">{{ form.username.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.username.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small">{{ form.email.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.email.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                                <div class="text-danger small">{{ form.password1.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.password1.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                                <div class="text-danger small">{{ form.password2.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.password2.help_text }}</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Create Account</button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <p class="mb-0">
+                            Already have an account?
+                            <a href="{% url 'accounts:login' %}" class="text-decoration-none">Login here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input[type="text"], input[type="email"], input[type="password"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+</style>
+{% endblock %}
