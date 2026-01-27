@@ -1,0 +1,31 @@
+# Git Commit Commands - SECURITY FIXED
+
+## FIRST: Remove .env from Git tracking (IMPORTANT!)
+git rm --cached .env
+
+## Stage all changes (now .env will be ignored)
+git add .
+
+## Commit with descriptive message
+git commit -m "feat: Add property measurements fields and replace alerts with toast notifications
+
+- Add 10 new measurement fields to valuation form (plot no, areas, dimensions)
+- Replace all alert() popups with Bootstrap toast notifications  
+- Hide empty Property Details fields from PDF (Land Area, Road Access)
+- Add comprehensive property measurements section to PDF reports
+- Improve user experience with non-intrusive notifications
+- Add .gitignore to protect sensitive environment variables
+
+Files changed:
+- core/models.py: Added 10 new measurement fields
+- core/views.py: Updated create/edit/PDF functions
+- core/templates/core/valuation.html: Added measurements section & toast system
+- core/migrations/: New migration for database schema
+- .gitignore: Added to protect .env file
+- .env.example: Template for environment variables"
+
+## Push to remote repository
+git push origin main
+
+## Check what will be committed (should NOT include .env)
+git status
